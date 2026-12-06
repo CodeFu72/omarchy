@@ -644,7 +644,7 @@ make_tmpdir THEME_TMPDIR
 PACKAGED_THEMES="$THEME_TMPDIR/packaged"
 mkdir -p "$PACKAGED_THEMES/tokyo-night/backgrounds"
 printf 'still' >"$PACKAGED_THEMES/tokyo-night/backgrounds/0-liftoff.webp"
-OMARCHY_PATH="$ROOT" HOME="$THEME_TMPDIR" OMARCHY_PACKAGED_THEMES_PATH="$PACKAGED_THEMES" OMARCHY_THEME_HEADLESS=1 \
+OMARCHY_PATH="$ROOT" HOME="$THEME_TMPDIR" XDG_CONFIG_HOME="$THEME_TMPDIR/.config" OMARCHY_PACKAGED_THEMES_PATH="$PACKAGED_THEMES" OMARCHY_THEME_HEADLESS=1 \
   "$ROOT/bin/omarchy-theme-set" "Tokyo Night"
 background_path=$(readlink -f "$THEME_TMPDIR/.local/state/omarchy/current/background" 2>/dev/null || true)
 expected_background="$THEME_TMPDIR/.local/state/omarchy/current/theme/backgrounds/0-liftoff.webp"

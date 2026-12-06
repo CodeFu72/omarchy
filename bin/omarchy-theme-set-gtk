@@ -1,0 +1,71 @@
+#!/bin/bash
+
+# omarchy:summary=Expose the generated GTK4 theme to GTK and Nautilus
+# omarchy:hidden=true
+
+set -e
+
+GENERATED_CSS="$HOME/.local/state/omarchy/current/theme/gtk.css"
+GTK_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0"
+GTK_CSS="$GTK_CONFIG_DIR/gtk.css"
+OMARCHY_CSS="$GTK_CONFIG_DIR/omarchy.css"
+OMARCHY_IMPORT='@import url("omarchy.css");'
+MISSING_THEME_SENTINEL='/* Omarchy GTK theme unavailable. */'
+
+notify_nautilus() {
+  if [[ ${OMARCHY_THEME_HEADLESS:-} != "1" && ${OMARCHY_THEME_OFFLINE:-} != "1" && -n ${DBUS_SESSION_BUS_ADDRESS:-} ]]; then
+    gdbus emit --session \
+      --object-path /org/omarchy/Theme \
+      --signal org.omarchy.Theme.Changed >/dev/null 2>&1 || true
+  fi
+}
+
+mkdir -p "$GTK_CONFIG_DIR"
+
+# A matching target remains Omarchy-owned even while the theme is being swapped.
+# Unrelated symlinks, including dangling links, belong to the user.
+if [[ -L $OMARCHY_CSS ]]; then
+  if [[ $(readlink -m "$OMARCHY_CSS") != $(readlink -m "$GENERATED_CSS") ]]; then
+    notify_nautilus
+    exit 0
+  fi
+elif [[ -e $OMARCHY_CSS && ! ( -f $OMARCHY_CSS && $(<"$OMARCHY_CSS") == "$MISSING_THEME_SENTINEL" ) ]]; then
+  notify_nautilus
+  exit 0
+fi
+
+css_tmp=$(mktemp --tmpdir="$GTK_CONFIG_DIR" .omarchy.css.XXXXXX)
+trap 'rm -f "$css_tmp"' EXIT
+if [[ -f $GENERATED_CSS ]]; then
+  rm -f "$css_tmp"
+  ln -s "$GENERATED_CSS" "$css_tmp"
+else
+  printf '%s\n' "$MISSING_THEME_SENTINEL" >"$css_tmp"
+fi
+mv -T "$css_tmp" "$OMARCHY_CSS"
+
+if [[ ! -e $GTK_CSS && ! -L $GTK_CSS ]]; then
+  printf '%s\n' "$OMARCHY_IMPORT" >"$GTK_CSS"
+elif [[ -f $GTK_CSS ]]; then
+  gtk_css_file="$GTK_CSS"
+  import="$OMARCHY_IMPORT"
+  if [[ -L $GTK_CSS ]]; then
+    gtk_css_file=$(readlink -f "$GTK_CSS")
+    # An absolute import also works if a dotfile manager loads the target directly.
+    escaped_css=${OMARCHY_CSS//\\/\\\\}
+    escaped_css=${escaped_css//\"/\\\"}
+    import="@import url(\"$escaped_css\");"
+  fi
+
+  if ! grep -Fxq "$import" "$gtk_css_file" && ! grep -Fxq "$OMARCHY_IMPORT" "$gtk_css_file"; then
+    css_tmp=$(mktemp --tmpdir="$(dirname "$gtk_css_file")" .gtk.css.XXXXXX)
+    {
+      printf '%s\n\n' "$import"
+      cat "$gtk_css_file"
+    } >"$css_tmp"
+    chmod --reference="$gtk_css_file" "$css_tmp"
+    mv -T "$css_tmp" "$gtk_css_file"
+  fi
+fi
+
+notify_nautilus

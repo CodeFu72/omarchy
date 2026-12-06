@@ -568,6 +568,7 @@ visible_theme_commands=(
 other_theme_commands=(
   omarchy-theme-set-gnome
   omarchy-theme-set-qt
+  omarchy-theme-set-gtk
   omarchy-theme-set-pi
   omarchy-theme-set-claude
   omarchy-theme-set-hermes
@@ -659,4 +660,8 @@ if [[ $THEME_HEADLESS != "1" ]]; then
 
   # Mirror the theme to herdr machines. SSH can take a while, so this never holds up the theme change.
   setsid omarchy-theme-set-herdr-machines >>"$HOME/.local/state/omarchy/theme-set-herdr-machines.log" 2>&1 </dev/null &
+else
+  # Apps read their GTK stylesheet at launch, so a headless install writes it
+  # too and the first real login already has it.
+  omarchy-theme-set-gtk
 fi
