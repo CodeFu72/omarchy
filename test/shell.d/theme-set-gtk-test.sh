@@ -127,6 +127,21 @@ PY
 pass "all stock GTK palettes parse and provide readable accent/status text"
 pass "theme authors can override derived foregrounds"
 
+# A theme may name only its accent, background and foreground, in any colour
+# format Omarchy reads; the readable foregrounds still come out right.
+minimal_home="$test_tmp/minimal-home"
+mkdir -p "$minimal_home/.local/state/omarchy/current/next-theme"
+cat >"$minimal_home/.local/state/omarchy/current/next-theme/colors.toml" <<'TOML'
+accent = "#7aa2f7"
+background = "rgb(26,27,38)"
+foreground = "#a9b1d6"
+TOML
+minimal_errors=$(HOME="$minimal_home" OMARCHY_PATH="$ROOT" "$ROOT/bin/omarchy-theme-set-templates" 2>&1 >/dev/null)
+[[ -z $minimal_errors ]] || fail "a minimal theme renders without errors: $minimal_errors"
+grep -Fq -- '--accent-fg-color: #1a1b26;' "$minimal_home/.local/state/omarchy/current/next-theme/gtk.css" ||
+  fail "a background in rgb() form still serves as readable accent text"
+pass "minimal themes and rgb() backgrounds render a readable GTK palette"
+
 cp "$css" "$current_theme/gtk.css"
 HOME="$home" XDG_CONFIG_HOME="$home/.config" OMARCHY_PATH="$ROOT" \
   "$ROOT/bin/omarchy-theme-set-gtk"

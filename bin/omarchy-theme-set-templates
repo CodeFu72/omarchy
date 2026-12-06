@@ -43,7 +43,8 @@ contrast_foreground() {
   # The colour helpers hand back their result in REPLY rather than printing it.
   color_to_shell_hex "$1"
   color=$REPLY
-  preferred="${THEME_COLORS[background]}"
+  color_to_shell_hex "${THEME_COLORS[background]}"
+  preferred=$REPLY
 
   if [[ ! $color =~ ^#[0-9A-Fa-f]{6}$ || ! $preferred =~ ^#[0-9A-Fa-f]{6}$ ]]; then
     printf "%s" "$preferred"
@@ -82,6 +83,8 @@ add_contrast_foregrounds() {
 
   for color in accent red green yellow; do
     output_key="${color}_foreground"
+    # A minimal theme may leave a status colour out; there is nothing to read.
+    [[ -n ${THEME_COLORS[$color]:-} ]] || continue
     if [[ -z ${THEME_COLORS[$output_key]:-} ]]; then
       THEME_COLORS[$output_key]=$(contrast_foreground "${THEME_COLORS[$color]}")
     fi
@@ -527,7 +530,10 @@ if [[ -f $COLORS_FILE ]]; then
     fi
   fi
 
-  add_contrast_foregrounds
+  # Only the full theme's templates read the readable foregrounds; the icons don't.
+  if [[ $ICONS_ONLY != "true" ]]; then
+    add_contrast_foregrounds
+  fi
 
   for key in "${!THEME_COLORS[@]}"; do
     add_template_value "$key" "${THEME_COLORS[$key]}"

@@ -8,11 +8,12 @@ if [[ -f $extension_target ]] && cmp -s "$extension_source" "$extension_target";
   exit 0
 fi
 
+# The theme's GTK stylesheet is rendered either way; only the extension copy
+# is skipped when the user already has one of their own there.
 if [[ -e $extension_target || -L $extension_target ]]; then
   echo "Keeping existing Nautilus extension at $extension_target"
-  exit 0
+else
+  mkdir -p "$extensions_dir"
+  cp "$extension_source" "$extension_target"
 fi
-
-mkdir -p "$extensions_dir"
-cp "$extension_source" "$extension_target"
 omarchy-theme-refresh || true

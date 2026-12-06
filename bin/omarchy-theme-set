@@ -662,6 +662,7 @@ if [[ $THEME_HEADLESS != "1" ]]; then
   setsid omarchy-theme-set-herdr-machines >>"$HOME/.local/state/omarchy/theme-set-herdr-machines.log" 2>&1 </dev/null &
 else
   # Apps read their GTK stylesheet at launch, so a headless install writes it
-  # too and the first real login already has it.
-  omarchy-theme-set-gtk
+  # too and the first real login already has it. Like the other headless
+  # extras, a stylesheet it can't write never fails the theme itself.
+  omarchy-theme-set-gtk || true
 fi
