@@ -62,7 +62,7 @@ GTK4 and libadwaita colors are generated as `gtk.css`. `omarchy-theme-set-gtk` l
 
 GTK reads the entrypoint at application startup. The Nautilus Python extension also reloads it in place on `org.omarchy.Theme.Changed` or filesystem changes to the entrypoints and their resolved targets; filesystem monitoring is event-driven, not polling. Editing a source palette or template still requires `omarchy-theme-refresh` to regenerate the active stylesheet. Invalid CSS keeps the previous extension provider. GTK retains a separate startup provider, so deleting CSS, removing rules, or disabling the import takes full effect on the next Nautilus restart. The extension does not restart Nautilus automatically.
 
-Existing users receive the extension through migration `1787756628.sh` and must restart Nautilus once to load it. Fresh installs need the `omarchy-settings` package to seed `default/nautilus-python/extensions/omarchy_theme.py` into `/etc/skel/.local/share/nautilus-python/extensions/`; first-install provisioning marks migrations complete without running them.
+Existing users receive the extension through migration `1796569067.sh` and must restart Nautilus once to load it. Fresh installs need the `omarchy-settings` package to seed `default/nautilus-python/extensions/omarchy_theme.py` into `/etc/skel/.local/share/nautilus-python/extensions/`; first-install provisioning marks migrations complete without running them.
 
 ## What an installed theme may not ship
 

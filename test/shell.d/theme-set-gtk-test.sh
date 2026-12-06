@@ -231,9 +231,9 @@ SH
 chmod +x "$stub_bin/omarchy-theme-refresh"
 
 HOME="$migration_home" OMARCHY_PATH="$ROOT" MIGRATION_LOG="$migration_log" \
-  PATH="$stub_bin:$PATH" bash -euo pipefail "$ROOT/migrations/1787756628.sh" >/dev/null
+  PATH="$stub_bin:$PATH" bash -euo pipefail "$ROOT/migrations/1796569067.sh" >/dev/null
 HOME="$migration_home" OMARCHY_PATH="$ROOT" MIGRATION_LOG="$migration_log" \
-  PATH="$stub_bin:$PATH" bash -euo pipefail "$ROOT/migrations/1787756628.sh" >/dev/null
+  PATH="$stub_bin:$PATH" bash -euo pipefail "$ROOT/migrations/1796569067.sh" >/dev/null
 cmp -s \
   "$ROOT/default/nautilus-python/extensions/omarchy_theme.py" \
   "$migration_home/.local/share/nautilus-python/extensions/omarchy_theme.py" || \
@@ -249,7 +249,7 @@ exit 1
 SH
 chmod +x "$stub_bin/omarchy-theme-refresh"
 HOME="$failed_refresh_home" OMARCHY_PATH="$ROOT" \
-  PATH="$stub_bin:$PATH" bash -euo pipefail "$ROOT/migrations/1787756628.sh" >/dev/null
+  PATH="$stub_bin:$PATH" bash -euo pipefail "$ROOT/migrations/1796569067.sh" >/dev/null
 cmp -s \
   "$ROOT/default/nautilus-python/extensions/omarchy_theme.py" \
   "$failed_refresh_home/.local/share/nautilus-python/extensions/omarchy_theme.py" || \
@@ -261,7 +261,7 @@ dangling_extension="$dangling_home/.local/share/nautilus-python/extensions/omarc
 mkdir -p "$(dirname "$dangling_extension")"
 ln -s "$dangling_home/missing-extension.py" "$dangling_extension"
 HOME="$dangling_home" OMARCHY_PATH="$ROOT" \
-  PATH="$stub_bin:$PATH" bash -euo pipefail "$ROOT/migrations/1787756628.sh" >/dev/null
+  PATH="$stub_bin:$PATH" bash -euo pipefail "$ROOT/migrations/1796569067.sh" >/dev/null
 [[ -L $dangling_extension ]] || fail "GTK migration preserves a dangling user extension symlink"
 [[ $(readlink "$dangling_extension") == $dangling_home/missing-extension.py ]] || fail "GTK migration does not follow a dangling user extension symlink"
 pass "GTK migration preserves user-managed extension symlinks"
